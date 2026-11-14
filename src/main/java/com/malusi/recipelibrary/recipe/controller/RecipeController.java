@@ -6,7 +6,6 @@ import com.malusi.recipelibrary.recipe.assembler.RecipeModelAssembler;
 import com.malusi.recipelibrary.recipe.exception.RecipeNotFoundException;
 import com.malusi.recipelibrary.recipe.entity.Recipe;
 
-
 import java.util.stream.Collectors;
 import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
@@ -26,8 +25,9 @@ import java.util.List;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
 import java.util.Map;
 
+@RequestMapping({ "/api/v1/", "/api/v1" })
 @RestController
-@RequestMapping("/api/v1/")
+
 public class RecipeController {
   private final RecipeRepository repository;
 
@@ -39,18 +39,17 @@ public class RecipeController {
   }
 
   @GetMapping("/")
-  public Map<String, String> info(){
+  public Map<String, String> info() {
     return Map.of(
-          "name", "Recipe Library API",
-          "version", "1.0",
-          "docs", "/swagger-ui/index.html"
-        );
+        "name", "Recipe Library API",
+        "version", "1.0",
+        "docs", "/swagger-ui/index.html");
   }
 
   // Aggregate repository
   // tag::get-aggregate-root[]
 
-  @GetMapping("/recipes")
+  @GetMapping({ "/recipes", "/recipes/" })
   public CollectionModel<EntityModel<Recipe>> all() {
 
     List<EntityModel<Recipe>> recipes = repository.findAll().stream()
@@ -60,7 +59,7 @@ public class RecipeController {
   }
   // end::get-aggregate-root[]
 
-  @PostMapping("/recipes")
+  @PostMapping({ "/recipes", "/recipes/" })
   public ResponseEntity<?> newRecipe(@RequestBody Recipe newRecipe) {
     EntityModel<Recipe> entityModel = assembler.toModel(repository.save(newRecipe));
 
@@ -69,7 +68,7 @@ public class RecipeController {
 
   // Single item
 
-  @GetMapping("/recipes/{id}")
+  @GetMapping({ "/recipes/{id}", "/recipes/{id}/" })
   public EntityModel<Recipe> one(@PathVariable Long id) {
     Recipe recipe = repository.findById(id)
         .orElseThrow(() -> new RecipeNotFoundException(id));
@@ -77,7 +76,7 @@ public class RecipeController {
     return assembler.toModel(recipe);
   }
 
-  @PutMapping("recipes/{id}")
+  @PutMapping({ "/recipes/{id}", "/recipes/{id}/" })
   public ResponseEntity<?> replaceRecipe(@RequestBody Recipe newRecipe, @PathVariable Long id) {
 
     Recipe updatedRecipe = repository.findById(id)
@@ -100,9 +99,11 @@ public class RecipeController {
 
   }
 
-  @DeleteMapping("recipes/{id}")
-  public void deleteRecipe(@PathVariable Long id) {
+  // THis returns a HTTP 204 No Content response.
+  @DeleteMapping({ "recipes/{id}", "recipes/{id}/" })
+  public ResponseEntity<?> deleteRecipe(@PathVariable Long id) {
     repository.deleteById(id);
+    return ResponseEntity.noContent().build();
   }
 
 }

@@ -11,10 +11,12 @@ import jakarta.persistence.ElementCollection;
 
 //For database column definition
 import jakarta.persistence.Column;
+
 // Validation imports
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 // Timestamp imports
 import java.time.Instant;
@@ -28,10 +30,8 @@ public class Recipe {
   private @Id @GeneratedValue Long id;
 
   @NotBlank(message = "Name is mandatory")
-  @NotEmpty(message =  "Name may not be empty")
   private String name;
 
-  @NotBlank(message = "Description is mandatory")
   @NotEmpty(message = "Description may not be empty")
   private String description;
 
@@ -43,7 +43,7 @@ public class Recipe {
   @NotNull(message = "Instructions may not be null")
   private List<String> instructions;
 
-  @NotNull(message = "Duration may not be null")
+  @Positive(message = "Duration must be greater that zero")
   private int duration;
 
   // Set when entity is created (stored as UTC instant in the database)
@@ -57,12 +57,11 @@ public class Recipe {
   // @Column(name = "updatedAt", nullable = false)
   private Instant updatedAt;
 
-
   public Recipe() {
   }
 
   public Recipe(String name, String description, List<String> ingredients, List<String> instructions, int duration) {
-    
+
     this.name = name;
     this.description = description;
     this.ingredients = ingredients;
@@ -74,7 +73,7 @@ public class Recipe {
     this.updatedAt = now;
 
     this.duration = duration;
-   }
+  }
 
   public Long getId() {
     return this.id;
@@ -96,67 +95,71 @@ public class Recipe {
     return this.instructions;
   }
 
-  public void setId(Long id){
+  public void setId(Long id) {
     this.id = id;
   }
 
-  public void setName(String name){
+  public void setName(String name) {
     this.name = name;
   }
-  
-  public void setDescription(String description){
+
+  public void setDescription(String description) {
     this.description = description;
   }
 
-  public void setIngredients(List<String> ingredients){
+  public void setIngredients(List<String> ingredients) {
     this.ingredients = ingredients;
   }
-  
-  public void setInstructions(List<String> instructions){
+
+  public void setInstructions(List<String> instructions) {
     this.instructions = instructions;
   }
 
-  public int getDuration(){
+  public int getDuration() {
     return duration;
   }
 
-  public void setDuration(int duration){
+  public void setDuration(int duration) {
     this.duration = duration;
   }
 
-  public Instant getCreatedAt(){
+  public Instant getCreatedAt() {
     return createdAt;
   }
 
-  public Instant getUpdatedAt(){
+  public Instant getUpdatedAt() {
     return updatedAt;
   }
 
-  public void setUpdatedAt(Instant now){
+  public void setUpdatedAt(Instant now) {
     this.updatedAt = now;
   }
 
   @Override
-  public boolean equals(Object o){
-    
-    if(this == o){
+  public boolean equals(Object o) {
+
+    if (this == o) {
       return true;
     }
 
-    if(!(o instanceof Recipe))
+    if (!(o instanceof Recipe))
       return false;
     Recipe recipe = (Recipe) o;
-    return Objects.equals(this.id, recipe.id) && Objects.equals(this.name, recipe.name) && Objects.equals(this.ingredients, recipe.ingredients) && Objects.equals(this.instructions, recipe.instructions);
+    return Objects.equals(this.id, recipe.id) && Objects.equals(this.name, recipe.name)
+        && Objects.equals(this.ingredients, recipe.ingredients)
+        && Objects.equals(this.instructions, recipe.instructions);
   }
 
   @Override
   public String toString() {
     // TODO Auto-generated method stub
-    return "Recipe{id=" + id + ", name=" + name + ", description=" + description + ", ingredients=" + ingredients.toString() + ", instructions=" + instructions.toString() + ", createdAt="+ createdAt + " , updatedAt="+ updatedAt + "}";
+    return "Recipe{id=" + id + ", name=" + name + ", description=" + description + ", ingredients="
+        + ingredients.toString() + ", instructions=" + instructions.toString() + ", createdAt=" + createdAt
+        + " , updatedAt=" + updatedAt + "}";
   }
 
   @Override
-  public int hashCode(){
+  public int hashCode() {
     return Objects.hash(this.id, this.name, this.description, this.ingredients, this.instructions);
   }
 

@@ -3,7 +3,7 @@ package com.malusi.recipelibrary.recipe.dto;
 import java.util.List;
 import jakarta.validation.constraints.*;
 
-public class RecipeDTO {
+public class RecipeRequest {
 
   private Long id;
 
@@ -23,12 +23,19 @@ public class RecipeDTO {
   private int duration;
 
   // No args Constructor
-  public RecipeDTO() {
+  public RecipeRequest() {
   }
 
   // All Args Constructor
-  public RecipeDTO(Long id, String name, String description, List<String> ingredients, List<String> instructions,
-      int duration) {
+  public RecipeRequest(Long id,
+      @NotBlank @Size(min = 2, max = 100) String name,
+
+      @NotBlank @Size(min = 5, max = 2000) String description,
+
+      @NotEmpty @Size(max = 50) List<String> ingredients,
+
+      @NotEmpty @Size(max = 50) List<String> instructions,
+      @Min(1) @Max(1440) @Positive int duration) {
     this.id = id;
     this.name = name;
     this.description = description;

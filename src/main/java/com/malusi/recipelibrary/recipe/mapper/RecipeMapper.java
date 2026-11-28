@@ -5,6 +5,7 @@ import com.malusi.recipelibrary.recipe.entity.Recipe;
 import org.springframework.stereotype.Component;
 
 import com.malusi.recipelibrary.recipe.dto.RecipeDTO;
+import com.malusi.recipelibrary.recipe.dto.RecipeRequest;
 
 @Component
 public class RecipeMapper {
@@ -41,6 +42,19 @@ public class RecipeMapper {
     recipe.setInstructions(dto.instructions());
     recipe.setDuration(dto.duration());
 
+    return recipe;
+  }
+
+  public static Recipe toRecipe(RecipeRequest request) {
+    if (request == null)
+      return null;
+
+    Recipe recipe = new Recipe();
+    recipe.setName(request.getName());
+    recipe.setDescription(request.getDescription());
+    recipe.setIngredients(request.getIngredients());
+    recipe.setInstructions(request.getInstructions());
+    recipe.setDuration(request.getDuration());
     return recipe;
   }
 

@@ -16,6 +16,9 @@ import com.malusi.recipelibrary.recipe.controller.RecipeController;
 import com.malusi.recipelibrary.recipe.entity.Recipe;
 import com.malusi.recipelibrary.recipe.exception.RecipeNotFoundException;
 import com.malusi.recipelibrary.recipe.repository.RecipeRepository;
+import com.malusi.recipelibrary.recipe.mapper.RecipeMapper;
+import com.malusi.recipelibrary.recipe.dto.RecipeDTO;
+import com.malusi.recipelibrary.recipe.dto.RecipeRequest;
 
 import jakarta.transaction.Transactional;
 
@@ -32,41 +35,44 @@ public class RecipeService {
     this.assembler = assembler;
   }
 
-  public CollectionModel<EntityModel<Recipe>> getAllRecipes() {
+  public CollectionModel<EntityModel<RecipeDTO>> getAllRecipes() {
 
-    List<EntityModel<Recipe>> recipes = recipeRepository.findAll().stream()
+    List<EntityModel<RecipeDTO>> recipes = recipeRepository.findAll().stream()
+        .map(RecipeMapper::toDTO)
         .map(assembler::toModel)
         .collect(Collectors.toList());
     return CollectionModel.of(recipes, linkTo(methodOn(RecipeController.class).all()).withSelfRel());
   }
 
-  public ResponseEntity<?> newRecipe(Recipe newRecipe) {
-    EntityModel<Recipe> entityModel = assembler.toModel(recipeRepository.save(newRecipe));
+  public ResponseEntity<?> newRecipe(RecipeRequest newRecipe) {
+    Recipe saved = recipeRepository.save(RecipeMapper.toRecipe(newRecipe));
+    EntityModel<RecipeDTO> entityModel = assembler.toModel(RecipeMapper.toDTO(saved));
     return ResponseEntity.created(entityModel.getRequiredLink(IanaLinkRelations.SELF).toUri()).body(entityModel);
   }
 
   // Single item
 
-  public EntityModel<Recipe> getOneRecipe(Long id) {
+  public EntityModel<RecipeDTO> getOneRecipe(Long id) {
     Recipe recipe = recipeRepository.findById(id)
         .orElseThrow(() -> new RecipeNotFoundException(id));
-    return assembler.toModel(recipe);
+    return assembler.toModel(RecipeMapper.toDTO(recipe));
   }
 
-  public ResponseEntity<?> replaceRecipe(Recipe newRecipe, Long id) {
+  public ResponseEntity<?> replaceRecipe(RecipeDTO newRecipe, Long id) {
     Recipe updatedRecipe = recipeRepository.findById(id)
         .map(recipe -> {
-          recipe.setName(newRecipe.getName());
-          recipe.setDescription(newRecipe.getDescription());
-          recipe.setIngredients(newRecipe.getIngredients());
-          recipe.setInstructions(newRecipe.getInstructions());
+          recipe.setName(newRecipe.name());
+          recipe.setDescription(newRecipe.description());
+          recipe.setIngredients(newRecipe.ingredients());
+          recipe.setInstructions(newRecipe.instructions());
+          recipe.setDuration(newRecipe.duration());
           return recipeRepository.save(recipe);
         })
         .orElseGet(() -> {
-          return recipeRepository.save(newRecipe);
+          return recipeRepository.save(RecipeMapper.toRecipe(newRecipe));
         });
 
-    EntityModel<Recipe> entityModel = assembler.toModel(updatedRecipe);
+    EntityModel<RecipeDTO> entityModel = assembler.toModel(RecipeMapper.toDTO(updatedRecipe));
 
     return ResponseEntity
         .created(entityModel.getRequiredLink(IanaLinkRelations.SELF).toUri())

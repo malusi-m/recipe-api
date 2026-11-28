@@ -25,6 +25,9 @@ import java.util.List;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
 import java.util.Map;
 
+// Importing Service Layer
+import com.malusi.recipelibrary.recipe.service.RecipeService;
+
 @RequestMapping({ "/api/v1/", "/api/v1" })
 @RestController
 
@@ -33,8 +36,11 @@ public class RecipeController {
 
   private final RecipeModelAssembler assembler;
 
-  public RecipeController(RecipeRepository repository, RecipeModelAssembler assembler) {
+  private final RecipeService recipeService;
+
+  public RecipeController(RecipeRepository repository, RecipeModelAssembler assembler, RecipeService recipeService) {
     this.repository = repository;
+    this.recipeService = recipeService;
     this.assembler = assembler;
   }
 
@@ -51,59 +57,31 @@ public class RecipeController {
 
   @GetMapping({ "/recipes", "/recipes/" })
   public CollectionModel<EntityModel<Recipe>> all() {
-
-    List<EntityModel<Recipe>> recipes = repository.findAll().stream()
-        .map(assembler::toModel)
-        .collect(Collectors.toList());
-    return CollectionModel.of(recipes, linkTo(methodOn(RecipeController.class).all()).withSelfRel());
+    return recipeService.getAllRecipes();
   }
   // end::get-aggregate-root[]
 
   @PostMapping({ "/recipes", "/recipes/" })
   public ResponseEntity<?> newRecipe(@RequestBody Recipe newRecipe) {
-    EntityModel<Recipe> entityModel = assembler.toModel(repository.save(newRecipe));
-
-    return ResponseEntity.created(entityModel.getRequiredLink(IanaLinkRelations.SELF).toUri()).body(entityModel);
+    return recipeService.newRecipe(newRecipe);
   }
 
   // Single item
 
   @GetMapping({ "/recipes/{id}", "/recipes/{id}/" })
   public EntityModel<Recipe> one(@PathVariable Long id) {
-    Recipe recipe = repository.findById(id)
-        .orElseThrow(() -> new RecipeNotFoundException(id));
-
-    return assembler.toModel(recipe);
+    return recipeService.getOneRecipe(id);
   }
 
   @PutMapping({ "/recipes/{id}", "/recipes/{id}/" })
   public ResponseEntity<?> replaceRecipe(@RequestBody Recipe newRecipe, @PathVariable Long id) {
-
-    Recipe updatedRecipe = repository.findById(id)
-        .map(recipe -> {
-          recipe.setName(newRecipe.getName());
-          recipe.setDescription(newRecipe.getDescription());
-          recipe.setIngredients(newRecipe.getIngredients());
-          recipe.setInstructions(newRecipe.getInstructions());
-          return repository.save(recipe);
-        })
-        .orElseGet(() -> {
-          return repository.save(newRecipe);
-        });
-
-    EntityModel<Recipe> entityModel = assembler.toModel(updatedRecipe);
-
-    return ResponseEntity
-        .created(entityModel.getRequiredLink(IanaLinkRelations.SELF).toUri())
-        .body(entityModel);
-
+    return recipeService.replaceRecipe(newRecipe, id);
   }
 
   // THis returns a HTTP 204 No Content response.
   @DeleteMapping({ "recipes/{id}", "recipes/{id}/" })
   public ResponseEntity<?> deleteRecipe(@PathVariable Long id) {
-    repository.deleteById(id);
-    return ResponseEntity.noContent().build();
+    return recipeService.deleteRecipe(id);
   }
 
 }

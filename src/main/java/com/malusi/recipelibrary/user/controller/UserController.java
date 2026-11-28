@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 import java.util.List;
 
@@ -16,6 +17,7 @@ import com.malusi.recipelibrary.user.entity.User;
 import com.malusi.recipelibrary.user.service.UserService;
 
 @RestController
+@RequestMapping(path = "/api/v1/")
 public class UserController {
 
   private final UserService userService;

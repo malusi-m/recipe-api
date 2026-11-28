@@ -1,8 +1,12 @@
 package com.malusi.recipelibrary.recipe.mapper;
 
 import com.malusi.recipelibrary.recipe.entity.Recipe;
+
+import org.springframework.stereotype.Component;
+
 import com.malusi.recipelibrary.recipe.dto.RecipeDTO;
 
+@Component
 public class RecipeMapper {
 
   // Convert entity to DTO
@@ -11,14 +15,15 @@ public class RecipeMapper {
     if (recipe == null)
       return null;
 
-    RecipeDTO dto = new RecipeDTO();
-    dto.setId(recipe.getId());
-    dto.setName(recipe.getName());
-    dto.setDescription(recipe.getDescription());
-    dto.setIngredients(recipe.getIngredients());
-    dto.setInstructions(recipe.getInstructions());
-    dto.setDuration(recipe.getDuration());
-
+    RecipeDTO dto = new RecipeDTO(
+        recipe.getId(),
+        recipe.getName(),
+        recipe.getDescription(),
+        recipe.getIngredients(),
+        recipe.getInstructions(),
+        recipe.getDuration(),
+        recipe.getCreatedAt(),
+        recipe.getUpdatedAt());
     return dto;
   }
 
@@ -29,12 +34,12 @@ public class RecipeMapper {
       return null;
     Recipe recipe = new Recipe();
 
-    recipe.setId(dto.getId());
-    recipe.setName(dto.getName());
-    recipe.setDescription(dto.getDescription());
-    recipe.setIngredients(dto.getIngredients());
-    recipe.setInstructions(dto.getInstructions());
-    recipe.setDuration(dto.getDuration());
+    recipe.setId(dto.id());
+    recipe.setName(dto.name());
+    recipe.setDescription(dto.description());
+    recipe.setIngredients(dto.ingredients());
+    recipe.setInstructions(dto.instructions());
+    recipe.setDuration(dto.duration());
 
     return recipe;
   }

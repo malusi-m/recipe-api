@@ -3,13 +3,9 @@ package com.malusi.recipelibrary.recipe.controller;
 // Importing the reqiured files from their respective packages
 import com.malusi.recipelibrary.recipe.repository.RecipeRepository;
 import com.malusi.recipelibrary.recipe.assembler.RecipeModelAssembler;
-import com.malusi.recipelibrary.recipe.exception.RecipeNotFoundException;
-import com.malusi.recipelibrary.recipe.entity.Recipe;
 
-import java.util.stream.Collectors;
 import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
-import org.springframework.hateoas.IanaLinkRelations;
 import org.springframework.http.ResponseEntity;
 
 //Importing Controller Mappings
@@ -21,12 +17,15 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import java.util.List;
-import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
 import java.util.Map;
 
 // Importing Service Layer
 import com.malusi.recipelibrary.recipe.service.RecipeService;
+
+import jakarta.validation.Valid;
+
+import com.malusi.recipelibrary.recipe.dto.RecipeDTO;
+import com.malusi.recipelibrary.recipe.dto.RecipeRequest;
 
 @RequestMapping({ "/api/v1/", "/api/v1" })
 @RestController
@@ -56,25 +55,25 @@ public class RecipeController {
   // tag::get-aggregate-root[]
 
   @GetMapping({ "/recipes", "/recipes/" })
-  public CollectionModel<EntityModel<Recipe>> all() {
+  public CollectionModel<EntityModel<RecipeDTO>> all() {
     return recipeService.getAllRecipes();
   }
   // end::get-aggregate-root[]
 
   @PostMapping({ "/recipes", "/recipes/" })
-  public ResponseEntity<?> newRecipe(@RequestBody Recipe newRecipe) {
+  public ResponseEntity<?> newRecipe(@Valid @RequestBody RecipeRequest newRecipe) {
     return recipeService.newRecipe(newRecipe);
   }
 
   // Single item
 
   @GetMapping({ "/recipes/{id}", "/recipes/{id}/" })
-  public EntityModel<Recipe> one(@PathVariable Long id) {
+  public EntityModel<RecipeDTO> one(@PathVariable Long id) {
     return recipeService.getOneRecipe(id);
   }
 
   @PutMapping({ "/recipes/{id}", "/recipes/{id}/" })
-  public ResponseEntity<?> replaceRecipe(@RequestBody Recipe newRecipe, @PathVariable Long id) {
+  public ResponseEntity<?> replaceRecipe(@RequestBody RecipeDTO newRecipe, @Valid @PathVariable Long id) {
     return recipeService.replaceRecipe(newRecipe, id);
   }
 

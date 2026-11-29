@@ -23,6 +23,7 @@ import com.malusi.recipelibrary.recipe.dto.RecipeRequest;
 import jakarta.transaction.Transactional;
 
 import com.malusi.recipelibrary.recipe.assembler.RecipeModelAssembler;
+import com.malusi.recipelibrary.recipe.exception.DuplicateRecipeException;
 
 @Service
 @Transactional
@@ -45,7 +46,12 @@ public class RecipeService {
   }
 
   public ResponseEntity<?> newRecipe(RecipeRequest newRecipe) {
-    Recipe saved = recipeRepository.save(RecipeMapper.toRecipe(newRecipe));
+
+    String recipeTitle = newRecipe.getName().trim().toLowerCase();
+    if (recipeRepository.existsByNameIgnoreCase(recipeTitle)) {
+      throw new DuplicateRecipeException(recipeTitle);
+    }
+    Recipe saved = recipeRepository.saveAndFlush(RecipeMapper.toRecipe(newRecipe));
     EntityModel<RecipeDTO> entityModel = assembler.toModel(RecipeMapper.toDTO(saved));
     return ResponseEntity.created(entityModel.getRequiredLink(IanaLinkRelations.SELF).toUri()).body(entityModel);
   }
@@ -58,25 +64,27 @@ public class RecipeService {
     return assembler.toModel(RecipeMapper.toDTO(recipe));
   }
 
-  public ResponseEntity<?> replaceRecipe(RecipeDTO newRecipe, Long id) {
-    Recipe updatedRecipe = recipeRepository.findById(id)
-        .map(recipe -> {
-          recipe.setName(newRecipe.name());
-          recipe.setDescription(newRecipe.description());
-          recipe.setIngredients(newRecipe.ingredients());
-          recipe.setInstructions(newRecipe.instructions());
-          recipe.setDuration(newRecipe.duration());
-          return recipeRepository.save(recipe);
-        })
-        .orElseGet(() -> {
-          return recipeRepository.save(RecipeMapper.toRecipe(newRecipe));
-        });
+  public ResponseEntity<?> replaceRecipe(RecipeRequest newRecipe, Long id) {
+    Recipe recipe = recipeRepository.findById(id)
+        .orElseThrow(() -> new RecipeNotFoundException(id));
 
-    EntityModel<RecipeDTO> entityModel = assembler.toModel(RecipeMapper.toDTO(updatedRecipe));
+    String recipeTitle = recipe.getName().trim();
 
-    return ResponseEntity
-        .created(entityModel.getRequiredLink(IanaLinkRelations.SELF).toUri())
-        .body(entityModel);
+    if (recipeRepository.existsByNameIgnoreCaseAndIdNot(recipeTitle, id)) {
+      throw new DuplicateRecipeException(recipeTitle);
+    }
+
+    recipe.setName(newRecipe.getName());
+    recipe.setDescription(newRecipe.getDescription());
+    recipe.setIngredients(newRecipe.getIngredients());
+    recipe.setInstructions(newRecipe.getInstructions());
+    recipe.setDuration(newRecipe.getDuration());
+
+    Recipe saved = recipeRepository.saveAndFlush(recipe);
+
+    EntityModel<RecipeDTO> entityModel = assembler.toModel(RecipeMapper.toDTO(saved));
+
+    return ResponseEntity.ok(entityModel);
 
   }
 

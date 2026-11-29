@@ -73,7 +73,7 @@ public class RecipeController {
   }
 
   @PutMapping({ "/recipes/{id}", "/recipes/{id}/" })
-  public ResponseEntity<?> replaceRecipe(@RequestBody RecipeDTO newRecipe, @Valid @PathVariable Long id) {
+  public ResponseEntity<?> replaceRecipe(@Valid @RequestBody RecipeRequest newRecipe, @PathVariable Long id) {
     return recipeService.replaceRecipe(newRecipe, id);
   }
 

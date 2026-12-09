@@ -1,6 +1,6 @@
 package com.malusi.recipelibrary.user.entity;
 
-import com.malusi.recipelibrary.recipe.enums.Role;
+import com.malusi.recipelibrary.user.enums.Role;
 
 import java.util.Objects;
 

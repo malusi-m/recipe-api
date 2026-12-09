@@ -1,5 +1,7 @@
 package com.malusi.recipelibrary.user.service;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.malusi.recipelibrary.user.repository.UserRepository;
@@ -16,6 +18,9 @@ import com.malusi.recipelibrary.user.exception.UserNotFoundException;
 public class UserService {
   private final UserRepository userRepository;
 
+  @Autowired
+  private PasswordEncoder passwordEncoder;
+
   public UserService(UserRepository userRepository) {
     this.userRepository = userRepository;
   }
@@ -31,7 +36,7 @@ public class UserService {
 
   public User createUser(User user) {
     User newUser = new User(user.getFirstName(), user.getLastName(), user.getUsername(), user.getEmail(),
-        user.getPassword());
+        passwordEncoder.encode(user.getPassword()));
     return userRepository.save(newUser);
   }
 

@@ -12,6 +12,7 @@ import java.util.List;
 
 import com.malusi.recipelibrary.user.entity.User;
 import com.malusi.recipelibrary.user.exception.UserNotFoundException;
+import com.malusi.recipelibrary.user.dto.RegisterRequest;
 
 @Service
 @Transactional
@@ -34,6 +35,12 @@ public class UserService {
         .orElseThrow(() -> new UserNotFoundException(id));
   }
 
+  public User CreateNewUser(RegisterRequest user){
+    User newUser = new User(user.firstName(), user.lastName(), user.username(), user.email(), passwordEncoder.encode(user.password()));
+
+    return userRepository.save(newUser);
+  }
+
   public User createUser(User user) {
     User newUser = new User(user.getFirstName(), user.getLastName(), user.getUsername(), user.getEmail(),
         passwordEncoder.encode(user.getPassword()));
@@ -45,15 +52,15 @@ public class UserService {
         .map(user -> {
           user.setFirstName(newUser.getFirstName());
           user.setLastName(newUser.getLastName());
-          user.setLastName(newUser.getUsername());
+          user.setUsername(newUser.getUsername());
           user.setEmail(newUser.getEmail());
           user.setPassword(newUser.getPassword());
           user.setRole(newUser.getRole());
           user.setCreatedAt(newUser.getCreatedAt());
           return userRepository.save(user);
         })
-        .orElseGet(() -> {
-          return userRepository.save(newUser);
+        .orElseThrow(() -> {
+          return new UserNotFoundException(id);
         });
   }
 

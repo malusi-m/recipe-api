@@ -16,6 +16,7 @@ import com.malusi.recipelibrary.user.entity.User;
 import com.malusi.recipelibrary.user.dto.RegisterRequest;
 
 import com.malusi.recipelibrary.user.service.UserService;
+import com.malusi.recipelibrary.user.dto.RegisterResponse;
 
 @RestController
 @RequestMapping(path = "/api/v1/")
@@ -36,7 +37,7 @@ public class UserController {
   // end::get-aggregate root[]
 
   @PostMapping("/register")
-  public User newUser(@RequestBody RegisterRequest request) {
+  public RegisterResponse newUser(@RequestBody RegisterRequest request) {
     return userService.CreateNewUser(request);
   }
 

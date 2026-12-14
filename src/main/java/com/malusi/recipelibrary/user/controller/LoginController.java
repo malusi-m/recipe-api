@@ -18,7 +18,7 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import com.malusi.recipelibrary.user.entity.User;
 import com.malusi.recipelibrary.user.service.UserService;
-
+import com.malusi.recipelibrary.user.dto.RegisterResponse;
 
 
 @RestController
@@ -51,7 +51,7 @@ public class LoginController {
   }
 
   @PostMapping("/register")
-  public User newUser(@RequestBody RegisterRequest user) {
+  public RegisterResponse newUser(@RequestBody RegisterRequest user) {
     return userService.CreateNewUser(user);
   }
 

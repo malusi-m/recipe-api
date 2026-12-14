@@ -12,12 +12,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import com.malusi.recipelibrary.user.config.SecurityConfig;
 import com.malusi.recipelibrary.user.dto.LoginRequest;
-
+import com.malusi.recipelibrary.user.dto.RegisterRequest;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-
-
+import com.malusi.recipelibrary.user.entity.User;
+import com.malusi.recipelibrary.user.service.UserService;
+import com.malusi.recipelibrary.user.dto.RegisterResponse;
 
 
 @RestController
@@ -25,9 +26,11 @@ import org.springframework.security.core.context.SecurityContextHolder;
 public class LoginController {
 
   private final AuthenticationManager authenticationManager;
+  private final UserService userService;
 
-  public LoginController(AuthenticationManager authenticationManager) {
+  public LoginController(AuthenticationManager authenticationManager, UserService userService) {
     this.authenticationManager = authenticationManager;
+    this.userService = userService;
   }
 
   @PostMapping("/login")
@@ -46,5 +49,11 @@ public class LoginController {
     
     return ResponseEntity.ok().build();
   }
+
+  @PostMapping("/register")
+  public RegisterResponse newUser(@RequestBody RegisterRequest user) {
+    return userService.CreateNewUser(user);
+  }
+
 
 }

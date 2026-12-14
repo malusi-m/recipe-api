@@ -13,8 +13,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import java.util.List;
 
 import com.malusi.recipelibrary.user.entity.User;
+import com.malusi.recipelibrary.user.dto.RegisterRequest;
 
 import com.malusi.recipelibrary.user.service.UserService;
+import com.malusi.recipelibrary.user.dto.RegisterResponse;
 
 @RestController
 @RequestMapping(path = "/api/v1/")
@@ -34,9 +36,9 @@ public class UserController {
   }
   // end::get-aggregate root[]
 
-  @PostMapping("/users")
-  public User newUser(@RequestBody User user) {
-    return userService.createUser(user);
+  @PostMapping("/register")
+  public RegisterResponse newUser(@RequestBody RegisterRequest request) {
+    return userService.CreateNewUser(request);
   }
 
   // Get a single user

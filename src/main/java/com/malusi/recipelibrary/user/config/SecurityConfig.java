@@ -32,7 +32,8 @@ public class SecurityConfig {
         .authorizeHttpRequests(auth -> auth
             .requestMatchers(
               "/api/v1/auth/login",
-              "/error"
+              "/error",
+              "/api/v1/auth/register"
               ).permitAll()
             .anyRequest().authenticated())
         .build();
